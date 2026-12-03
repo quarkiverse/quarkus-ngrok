@@ -66,7 +66,22 @@ tunnels:
         domain: my-app.ngrok.io
 ----
 
-Then Quarkus will launch ngrok using `ngrok start quarkus-my-app` and use that specific named tunnel configuration. 
+Then Quarkus will launch ngrok using `ngrok start quarkus-my-app` and use that specific named tunnel configuration.
+
+## HTTP Host validation
+
+When Quarkus listens on `localhost`, it only accepts requests whose HTTP `Host` header is a localhost name, as a protection
+against DNS rebinding. ngrok forwards the public host of the tunnel, so the extension configures the Host validation for
+the tunnel, unless the application sets `quarkus.http.host-validation.allowed-hosts` or
+`quarkus.http.host-validation.require-localhost` itself:
+
+* with `quarkus.ngrok.domain`, only that domain is allowed in addition to the localhost names:
+`quarkus.http.host-validation.allowed-hosts=localhost,127.0.0.1,[::1],<domain>`;
+* otherwise the domain is random and only known once ngrok has started, so the localhost requirement is turned off:
+`quarkus.http.host-validation.require-localhost=false`.
+
+Nothing is changed when `quarkus.ngrok.enabled` is `false`. A domain configured in a named tunnel (`quarkus.ngrok.tunnel-name`)
+is not known to Quarkus: set `quarkus.http.host-validation.allowed-hosts` to allow only that domain.
 
 [[extension-configuration-reference]]
 == Extension Configuration Reference
